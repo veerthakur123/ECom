@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>E-Commerce Shop - Home</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="container">
+            <h2 class="text-center mb-4">Our Products</h2>
+            
+            <!-- Products Section -->
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                <div class="col" th:each="product : ${products}">
+                    <div class="card h-100 product-card">
+                        <img th:src="${product.imageUrl}" class="card-img-top" alt="Product image" 
+                             src="/img/placeholder.jpg" height="200" style="object-fit: contain;">
+                        <div class="card-body">
+                            <h5 class="card-title" th:text="${product.name}">Product Name</h5>
+                            <p class="card-text text-primary fw-bold" th:text="${'$' + product.price}">$0.00</p>
+                            <p class="card-text" th:text="${#strings.abbreviate(product.description, 100)}">
+                                Product description goes here...
+                            </p>
+                            <div class="d-grid gap-2">
+                                <a th:href="@{/product/{id}(id=${product.id})}" class="btn btn-outline-primary">
+                                    View Details
+                                </a>
+                                <form th:action="@{/cart/add/{id}(id=${product.id})}" method="post">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="bi bi-cart-plus"></i> Add to Cart
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="card-footer text-muted">
+                            <small th:text="${product.stockQuantity > 0 ? 'In Stock: ' + product.stockQuantity : 'Out of Stock'}" 
+                                  class="text-success">In Stock</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- No products message -->
+            <div class="text-center py-5" th:if="${#lists.isEmpty(products)}">
+                <h3>No products available at the moment.</h3>
+                <p>Please check back later!</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

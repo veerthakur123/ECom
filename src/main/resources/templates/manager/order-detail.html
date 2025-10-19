@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="'Order Details - ' + ${order.orderNumber}">Order Details</title>
+</head>
+<body>
+    <section>
+        <div class="container-fluid py-4">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/manager}">Manager Dashboard</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/manager/orders}">Orders</a></li>
+                    <li class="breadcrumb-item active" aria-current="page" th:text="${order.orderNumber}">ORD-123</li>
+                </ol>
+            </nav>
+            
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary" th:text="'Order ' + ${order.orderNumber}">Order ORD-123</h6>
+                    
+                    <!-- Order Status Update Button -->
+                    <div class="dropdown no-arrow">
+                        <button class="btn btn-primary dropdown-toggle" type="button" id="updateStatusDropdown" 
+                                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Update Status
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="updateStatusDropdown">
+                            <form th:action="@{/manager/orders/{id}/status(id=${order.id})}" method="post">
+                                <div th:each="status : ${orderStatuses}">
+                                    <button type="submit" name="status" th:value="${status}" class="dropdown-item" 
+                                            th:text="${status}" 
+                                            th:disabled="${order.status == status}">
+                                        Status
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Customer Information</h5>
+                            <p><strong>Name:</strong> <span th:text="${order.customerName}">John Doe</span></p>
+                            <p><strong>Email:</strong> <span th:text="${order.customerEmail}">john@example.com</span></p>
+                            <p><strong>User:</strong> <span th:text="${order.user != null ? order.user.username : 'Guest'}">Guest</span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Order Information</h5>
+                            <p><strong>Order Number:</strong> <span th:text="${order.orderNumber}">ORD-123</span></p>
+                            <p><strong>Date:</strong> <span th:text="${#temporals.format(order.orderDate, 'dd-MM-yyyy HH:mm')}">01-01-2023</span></p>
+                            <p><strong>Status:</strong> 
+                                <span th:class="${'badge ' + 
+                                    (order.status == T(com.ecom.crud.model.Order.OrderStatus).CREATED ? 'bg-warning' : '') + 
+                                    (order.status == T(com.ecom.crud.model.Order.OrderStatus).PAID ? 'bg-info' : '') + 
+                                    (order.status == T(com.ecom.crud.model.Order.OrderStatus).SHIPPED ? 'bg-primary' : '') + 
+                                    (order.status == T(com.ecom.crud.model.Order.OrderStatus).DELIVERED ? 'bg-success' : '') + 
+                                    (order.status == T(com.ecom.crud.model.Order.OrderStatus).CANCELLED ? 'bg-danger' : '')}"
+                                    th:text="${order.status}">
+                                    CREATED
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5>Shipping Address</h5>
+                            <p th:text="${order.shippingAddress}">123 Main St, City, Country, Postal Code</p>
+                        </div>
+                    </div>
+                    
+                    <h5>Order Items</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>SKU</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item : ${order.items}">
+                                    <td th:text="${item.productName}">Product Name</td>
+                                    <td th:text="${item.productId}">SKU-123</td>
+                                    <td th:text="${'$' + #numbers.formatDecimal(item.productPrice, 1, 2)}">$99.99</td>
+                                    <td th:text="${item.quantity}">1</td>
+                                    <td th:text="${'$' + #numbers.formatDecimal(item.productPrice * item.quantity, 1, 2)}">$99.99</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="4" class="text-right">Order Total:</th>
+                                    <th th:text="${'$' + #numbers.formatDecimal(order.totalAmount, 1, 2)}">$99.99</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer d-flex justify-content-between">
+                    <a th:href="@{/manager/orders}" class="btn btn-secondary">Back to Orders</a>
+                    <a href="#" class="btn btn-info" onclick="window.print();">Print Order</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

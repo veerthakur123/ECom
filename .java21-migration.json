@@ -1,0 +1,62 @@
+{
+    "title": "Java 21 Migration",
+    "version": "1.0.0",
+    "tasks": [
+        {
+            "id": "install-java21",
+            "name": "Install Java 21",
+            "description": "Download and install Java 21 from Eclipse Temurin",
+            "status": "not-started",
+            "link": "https://adoptium.net/temurin/releases/?version=21"
+        },
+        {
+            "id": "configure-environment",
+            "name": "Configure Java Environment",
+            "description": "Run setup-java21-env.bat as Administrator",
+            "status": "not-started",
+            "dependsOn": ["install-java21"]
+        },
+        {
+            "id": "verify-java21",
+            "name": "Verify Java 21 Setup",
+            "description": "Run check-java-env.bat to verify Java 21 configuration",
+            "status": "not-started",
+            "dependsOn": ["configure-environment"]
+        },
+        {
+            "id": "update-javax-imports",
+            "name": "Update javax to jakarta",
+            "description": "Run migrate-javax-to-jakarta.bat to update Java EE imports",
+            "status": "not-started",
+            "dependsOn": ["verify-java21"]
+        },
+        {
+            "id": "update-spring-security",
+            "name": "Update Spring Security",
+            "description": "Run update-spring-security.bat to update security configuration",
+            "status": "not-started",
+            "dependsOn": ["update-javax-imports"]
+        },
+        {
+            "id": "compile-project",
+            "name": "Compile Project",
+            "description": "Run 'mvnw.cmd clean compile' to verify project builds",
+            "status": "not-started",
+            "dependsOn": ["update-spring-security"]
+        },
+        {
+            "id": "test-application",
+            "name": "Test Application",
+            "description": "Run start-app.bat to test the application",
+            "status": "not-started",
+            "dependsOn": ["compile-project"]
+        },
+        {
+            "id": "build-war",
+            "name": "Build WAR File",
+            "description": "Run build-war.bat to create deployable WAR file",
+            "status": "not-started",
+            "dependsOn": ["test-application"]
+        }
+    ]
+}

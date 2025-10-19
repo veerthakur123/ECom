@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Order Confirmation</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header bg-success text-white">
+                            <h4 class="mb-0">Order Confirmed</h4>
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="mb-4">
+                                <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+                            </div>
+                            <h3>Thank You for Your Order!</h3>
+                            <p class="lead">Your payment has been processed successfully.</p>
+                            
+                            <div class="alert alert-light my-4">
+                                <h5>Order Details</h5>
+                                <p><strong>Order Number:</strong> <span th:text="${order.orderNumber}">ORD-12345</span></p>
+                                <p><strong>Date:</strong> <span th:text="${#temporals.format(order.orderDate, 'dd MMM yyyy, HH:mm')}">01 Jan 2025</span></p>
+                                <p><strong>Amount:</strong> <span th:text="${'$' + order.totalAmount}">$0.00</span></p>
+                                <p><strong>Status:</strong> <span class="badge bg-success" th:text="${order.status}">PAID</span></p>
+                            </div>
+                            
+                            <div class="mt-4 mb-2">
+                                <h5>Order Summary</h5>
+                            </div>
+                            
+                            <table class="table">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Quantity</th>
+                                        <th>Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${order.items}">
+                                        <td th:text="${item.productName}">Product Name</td>
+                                        <td th:text="${item.quantity}">1</td>
+                                        <td th:text="${'$' + item.totalPrice}">$0.00</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-light">
+                                        <th colspan="2" class="text-end">Total:</th>
+                                        <th th:text="${'$' + order.totalAmount}">$0.00</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                            
+                            <div class="shipping-info mt-4 text-start">
+                                <h5>Shipping Information</h5>
+                                <p><strong>Name:</strong> <span th:text="${order.customerName}">Customer Name</span></p>
+                                <p><strong>Email:</strong> <span th:text="${order.customerEmail}">customer@email.com</span></p>
+                                <p><strong>Address:</strong> <span th:text="${order.shippingAddress}">Shipping Address</span></p>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <a th:href="@{/}" class="btn btn-primary btn-lg">
+                                    Continue Shopping
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

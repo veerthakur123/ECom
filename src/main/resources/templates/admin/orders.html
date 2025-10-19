@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Manage Orders - Admin Dashboard</title>
+    <style>
+        .sidebar {
+            min-height: calc(100vh - 250px);
+        }
+    </style>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="row">
+            <!-- Admin Sidebar -->
+            <div class="col-md-2 mb-4">
+                <div class="list-group sidebar">
+                    <a th:href="@{/admin}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                    </a>
+                    <a th:href="@{/admin/products}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-box me-2"></i> Products
+                    </a>
+                    <a th:href="@{/admin/orders}" class="list-group-item list-group-item-action active">
+                        <i class="bi bi-cart-check me-2"></i> Orders
+                    </a>
+                    <a th:href="@{/admin/categories}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-tags me-2"></i> Categories
+                    </a>
+                    <a th:href="@{/admin/users}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-people me-2"></i> Users
+                    </a>
+                    <a th:href="@{/admin/settings}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-gear me-2"></i> Settings
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-md-10">
+                <h2 class="mb-4">Manage Orders</h2>
+                
+                <!-- Alert Messages -->
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <span th:text="${successMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                
+                <!-- Filters -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <form th:action="@{/admin/orders}" method="get" class="row g-3">
+                            <div class="col-md-3">
+                                <label for="orderNumber" class="form-label">Order #</label>
+                                <input type="text" class="form-control" id="orderNumber" name="orderNumber" th:value="${param.orderNumber}" placeholder="Order number...">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="customerEmail" class="form-label">Customer Email</label>
+                                <input type="email" class="form-control" id="customerEmail" name="customerEmail" th:value="${param.customerEmail}" placeholder="Customer email...">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="status" class="form-label">Status</label>
+                                <select class="form-select" id="status" name="status">
+                                    <option value="">All Statuses</option>
+                                    <option value="PENDING" th:selected="${param.status != null && param.status[0] == 'PENDING'}">Pending</option>
+                                    <option value="PROCESSING" th:selected="${param.status != null && param.status[0] == 'PROCESSING'}">Processing</option>
+                                    <option value="SHIPPED" th:selected="${param.status != null && param.status[0] == 'SHIPPED'}">Shipped</option>
+                                    <option value="DELIVERED" th:selected="${param.status != null && param.status[0] == 'DELIVERED'}">Delivered</option>
+                                    <option value="COMPLETED" th:selected="${param.status != null && param.status[0] == 'COMPLETED'}">Completed</option>
+                                    <option value="CANCELLED" th:selected="${param.status != null && param.status[0] == 'CANCELLED'}">Cancelled</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="dateFrom" class="form-label">Date From</label>
+                                <input type="date" class="form-control" id="dateFrom" name="dateFrom" th:value="${param.dateFrom}">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="dateTo" class="form-label">Date To</label>
+                                <input type="date" class="form-control" id="dateTo" name="dateTo" th:value="${param.dateTo}">
+                            </div>
+                            <div class="col-md-12 d-flex justify-content-end">
+                                <button type="submit" class="btn btn-primary">Filter</button>
+                                <a th:href="@{/admin/orders}" class="btn btn-outline-secondary ms-2">Reset</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Orders Table -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Order #</th>
+                                        <th>Date</th>
+                                        <th>Customer</th>
+                                        <th>Status</th>
+                                        <th>Items</th>
+                                        <th>Total</th>
+                                        <th>Payment</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="order : ${orders}">
+                                        <td th:text="${order.id}">ORD-12345</td>
+                                        <td th:text="${#temporals.format(order.orderDate, 'dd-MM-yyyy HH:mm')}">01-01-2023 14:30</td>
+                                        <td>
+                                            <div th:text="${order.user.firstName + ' ' + order.user.lastName}">John Doe</div>
+                                            <small class="text-muted" th:text="${order.user.email}">john@example.com</small>
+                                        </td>
+                                        <td>
+                                            <span th:class="${'badge ' + 
+                                                (order.status == 'COMPLETED' ? 'bg-success' : 
+                                                (order.status == 'PROCESSING' ? 'bg-primary' : 
+                                                (order.status == 'CANCELLED' ? 'bg-danger' : 
+                                                (order.status == 'SHIPPED' ? 'bg-info' : 
+                                                (order.status == 'DELIVERED' ? 'bg-success' : 'bg-warning'))))}"
+                                                  th:text="${order.status}">Status</span>
+                                        </td>
+                                        <td th:text="${order.orderItems.size()}">3</td>
+                                        <td th:text="${'$' + #numbers.formatDecimal(order.total, 1, 2)}">$99.99</td>
+                                        <td th:text="${order.paymentMethod}">Credit Card</td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <a th:href="@{/admin/orders/{id}(id=${order.id})}" class="btn btn-sm btn-info">View</a>
+                                                <button type="button" class="btn btn-sm btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <span class="visually-hidden">Toggle Dropdown</span>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li><a class="dropdown-item" th:href="@{/admin/orders/{id}/edit(id=${order.id})}">Edit</a></li>
+                                                    <li th:if="${order.status == 'PENDING'}"><a class="dropdown-item" th:href="@{/admin/orders/{id}/process(id=${order.id})}">Mark as Processing</a></li>
+                                                    <li th:if="${order.status == 'PROCESSING'}"><a class="dropdown-item" th:href="@{/admin/orders/{id}/ship(id=${order.id})}">Mark as Shipped</a></li>
+                                                    <li th:if="${order.status == 'SHIPPED'}"><a class="dropdown-item" th:href="@{/admin/orders/{id}/deliver(id=${order.id})}">Mark as Delivered</a></li>
+                                                    <li><hr class="dropdown-divider"></li>
+                                                    <li th:unless="${order.status == 'CANCELLED' || order.status == 'COMPLETED'}">
+                                                        <button class="dropdown-item text-danger" data-bs-toggle="modal" th:data-bs-target="${'#cancelModal-' + order.id}">Cancel Order</button>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                            
+                                            <!-- Cancel Order Modal -->
+                                            <div class="modal fade" th:id="${'cancelModal-' + order.id}" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title" id="cancelModalLabel">Confirm Cancel</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            Are you sure you want to cancel order #<span th:text="${order.id}"></span>?
+                                                            This action will update inventory and notify the customer.
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                            <form th:action="@{/admin/orders/{id}/cancel(id=${order.id})}" method="post">
+                                                                <button type="submit" class="btn btn-danger">Cancel Order</button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(orders)}">
+                                        <td colspan="8" class="text-center py-3">No orders found</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <nav th:if="${totalPages > 1}" aria-label="Page navigation" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                <li th:class="${'page-item ' + (currentPage == 0 ? 'disabled' : '')}">
+                                    <a class="page-link" th:href="@{/admin/orders(page=${currentPage - 1}, size=${size}, orderNumber=${param.orderNumber}, customerEmail=${param.customerEmail}, status=${param.status}, dateFrom=${param.dateFrom}, dateTo=${param.dateTo})}" aria-label="Previous">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </li>
+                                <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}" 
+                                    th:class="${'page-item ' + (currentPage == i ? 'active' : '')}">
+                                    <a class="page-link" th:href="@{/admin/orders(page=${i}, size=${size}, orderNumber=${param.orderNumber}, customerEmail=${param.customerEmail}, status=${param.status}, dateFrom=${param.dateFrom}, dateTo=${param.dateTo})}" th:text="${i + 1}">1</a>
+                                </li>
+                                <li th:class="${'page-item ' + (currentPage == totalPages - 1 ? 'disabled' : '')}">
+                                    <a class="page-link" th:href="@{/admin/orders(page=${currentPage + 1}, size=${size}, orderNumber=${param.orderNumber}, customerEmail=${param.customerEmail}, status=${param.status}, dateFrom=${param.dateFrom}, dateTo=${param.dateTo})}" aria-label="Next">
+                                        <span aria-hidden="true">&raquo;</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

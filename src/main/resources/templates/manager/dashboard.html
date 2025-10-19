@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Manager Dashboard</title>
+</head>
+<body>
+    <section>
+        <div class="container-fluid py-4">
+            <h2 class="mb-4">Manager Dashboard</h2>
+            
+            <div class="row">
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-primary shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                        Total Orders</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${totalOrders}">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-shopping-cart fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-warning shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                        Pending Orders</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${pendingOrders}">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-clock fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-info shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                        Paid Orders</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${paidOrders}">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-success shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                        Shipped Orders</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" th:text="${shippedOrders}">0</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-truck fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                            <h6 class="m-0 font-weight-bold text-primary">Recent Orders</h6>
+                            <a th:href="@{/manager/orders}" class="btn btn-sm btn-primary shadow-sm">View All</a>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="recentOrdersTable" width="100%" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Order #</th>
+                                            <th>Date</th>
+                                            <th>Customer</th>
+                                            <th>Status</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="order : ${recentOrders}">
+                                            <td th:text="${order.id}">1</td>
+                                            <td>
+                                                <a th:href="@{/manager/orders/{id}(id=${order.id})}" 
+                                                   th:text="${order.orderNumber}">ORD-123</a>
+                                            </td>
+                                            <td th:text="${#temporals.format(order.orderDate, 'dd-MM-yyyy HH:mm')}">01-01-2023</td>
+                                            <td th:text="${order.customerName}">John Doe</td>
+                                            <td>
+                                                <span th:class="${'badge ' + 
+                                                    (order.status == T(com.ecom.crud.model.Order.OrderStatus).CREATED ? 'bg-warning' : '') + 
+                                                    (order.status == T(com.ecom.crud.model.Order.OrderStatus).PAID ? 'bg-info' : '') + 
+                                                    (order.status == T(com.ecom.crud.model.Order.OrderStatus).SHIPPED ? 'bg-primary' : '') + 
+                                                    (order.status == T(com.ecom.crud.model.Order.OrderStatus).DELIVERED ? 'bg-success' : '') + 
+                                                    (order.status == T(com.ecom.crud.model.Order.OrderStatus).CANCELLED ? 'bg-danger' : '')}"
+                                                    th:text="${order.status}">
+                                                    CREATED
+                                                </span>
+                                            </td>
+                                            <td th:text="${'$' + #numbers.formatDecimal(order.totalAmount, 1, 2)}">$99.99</td>
+                                        </tr>
+                                        <tr th:if="${#lists.isEmpty(recentOrders)}">
+                                            <td colspan="6" class="text-center">No recent orders found</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                            <h6 class="m-0 font-weight-bold text-danger">Low Stock Products</h6>
+                            <a th:href="@{/manager/inventory}" class="btn btn-sm btn-primary shadow-sm">View Inventory</a>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="lowStockTable" width="100%" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Product</th>
+                                            <th>Price</th>
+                                            <th>Stock</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="product : ${lowStockProducts}">
+                                            <td th:text="${product.id}">1</td>
+                                            <td th:text="${product.name}">Product Name</td>
+                                            <td th:text="${'$' + #numbers.formatDecimal(product.price, 1, 2)}">$99.99</td>
+                                            <td th:text="${product.stockQuantity}">3</td>
+                                            <td>
+                                                <span th:class="${'badge ' + (product.stockQuantity <= 3 ? 'bg-danger' : 'bg-warning')}"
+                                                    th:text="${product.stockQuantity <= 3 ? 'Critical' : 'Low'}">
+                                                    Low
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr th:if="${#lists.isEmpty(lowStockProducts)}">
+                                            <td colspan="5" class="text-center">No low stock products found</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

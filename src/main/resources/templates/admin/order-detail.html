@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Order Details - Admin Dashboard</title>
+    <style>
+        .sidebar {
+            min-height: calc(100vh - 250px);
+        }
+        .status-timeline {
+            display: flex;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .status-timeline::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #e9ecef;
+            z-index: 1;
+        }
+        .status-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+        .status-icon {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #fff;
+            border: 2px solid #e9ecef;
+            margin-bottom: 0.5rem;
+        }
+        .status-icon.active {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+            color: white;
+        }
+        .status-icon.completed {
+            background-color: #198754;
+            border-color: #198754;
+            color: white;
+        }
+        .status-icon.cancelled {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: white;
+        }
+        .order-actions {
+            position: sticky;
+            top: 20px;
+        }
+        .product-image-thumbnail {
+            max-width: 60px;
+            max-height: 60px;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="row">
+            <!-- Admin Sidebar -->
+            <div class="col-md-2 mb-4">
+                <div class="list-group sidebar">
+                    <a th:href="@{/admin}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                    </a>
+                    <a th:href="@{/admin/products}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-box me-2"></i> Products
+                    </a>
+                    <a th:href="@{/admin/orders}" class="list-group-item list-group-item-action active">
+                        <i class="bi bi-cart-check me-2"></i> Orders
+                    </a>
+                    <a th:href="@{/admin/categories}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-tags me-2"></i> Categories
+                    </a>
+                    <a th:href="@{/admin/users}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-people me-2"></i> Users
+                    </a>
+                    <a th:href="@{/admin/settings}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-gear me-2"></i> Settings
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-md-10">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Order #<span th:text="${order.id}">12345</span></h2>
+                    <a th:href="@{/admin/orders}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Orders
+                    </a>
+                </div>
+                
+                <!-- Alert Messages -->
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <span th:text="${successMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                
+                <!-- Order Status Timeline -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="status-timeline">
+                            <div class="status-step">
+                                <div th:class="${'status-icon ' + 
+                                    (order.status == 'PENDING' ? 'active' : 
+                                    (order.status == 'PROCESSING' || order.status == 'SHIPPED' || 
+                                     order.status == 'DELIVERED' || order.status == 'COMPLETED' ? 'completed' : ''))}">
+                                    <i class="bi bi-cart"></i>
+                                </div>
+                                <div>Pending</div>
+                                <small th:if="${order.createDate}" th:text="${#temporals.format(order.createDate, 'dd-MM-yyyy')}"></small>
+                            </div>
+                            <div class="status-step">
+                                <div th:class="${'status-icon ' + 
+                                    (order.status == 'PROCESSING' ? 'active' : 
+                                    (order.status == 'SHIPPED' || order.status == 'DELIVERED' || 
+                                     order.status == 'COMPLETED' ? 'completed' : ''))}">
+                                    <i class="bi bi-gear"></i>
+                                </div>
+                                <div>Processing</div>
+                                <small th:if="${order.processingDate}" th:text="${#temporals.format(order.processingDate, 'dd-MM-yyyy')}"></small>
+                            </div>
+                            <div class="status-step">
+                                <div th:class="${'status-icon ' + 
+                                    (order.status == 'SHIPPED' ? 'active' : 
+                                    (order.status == 'DELIVERED' || order.status == 'COMPLETED' ? 'completed' : ''))}">
+                                    <i class="bi bi-truck"></i>
+                                </div>
+                                <div>Shipped</div>
+                                <small th:if="${order.shippedDate}" th:text="${#temporals.format(order.shippedDate, 'dd-MM-yyyy')}"></small>
+                            </div>
+                            <div class="status-step">
+                                <div th:class="${'status-icon ' + 
+                                    (order.status == 'DELIVERED' ? 'active' : 
+                                    (order.status == 'COMPLETED' ? 'completed' : ''))}">
+                                    <i class="bi bi-box-seam"></i>
+                                </div>
+                                <div>Delivered</div>
+                                <small th:if="${order.deliveredDate}" th:text="${#temporals.format(order.deliveredDate, 'dd-MM-yyyy')}"></small>
+                            </div>
+                            <div class="status-step">
+                                <div th:class="${'status-icon ' + (order.status == 'COMPLETED' ? 'completed' : '')}">
+                                    <i class="bi bi-check-lg"></i>
+                                </div>
+                                <div>Completed</div>
+                                <small th:if="${order.completedDate}" th:text="${#temporals.format(order.completedDate, 'dd-MM-yyyy')}"></small>
+                            </div>
+                            <!-- Cancelled Status (Shown only if cancelled) -->
+                            <div class="status-step" th:if="${order.status == 'CANCELLED'}">
+                                <div class="status-icon cancelled">
+                                    <i class="bi bi-x-lg"></i>
+                                </div>
+                                <div>Cancelled</div>
+                                <small th:if="${order.cancelledDate}" th:text="${#temporals.format(order.cancelledDate, 'dd-MM-yyyy')}"></small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <!-- Order Items and Details -->
+                    <div class="col-md-8">
+                        <!-- Order Items -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5>Order Items</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Product</th>
+                                                <th>Price</th>
+                                                <th>Quantity</th>
+                                                <th>Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="item : ${order.orderItems}">
+                                                <td class="d-flex align-items-center">
+                                                    <img th:if="${item.product.imageUrl}" th:src="${item.product.imageUrl}" 
+                                                         class="product-image-thumbnail me-2" alt="Product Image">
+                                                    <div>
+                                                        <div th:text="${item.product.name}">Product Name</div>
+                                                        <small class="text-muted" th:text="${'SKU: ' + item.product.sku}">SKU: ABC123</small>
+                                                    </div>
+                                                </td>
+                                                <td th:text="${'$' + #numbers.formatDecimal(item.price, 1, 2)}">$19.99</td>
+                                                <td th:text="${item.quantity}">2</td>
+                                                <td th:text="${'$' + #numbers.formatDecimal(item.price * item.quantity, 1, 2)}">$39.98</td>
+                                            </tr>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td colspan="3" class="text-end"><strong>Subtotal:</strong></td>
+                                                <td th:text="${'$' + #numbers.formatDecimal(order.subtotal, 1, 2)}">$39.98</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="3" class="text-end"><strong>Shipping:</strong></td>
+                                                <td th:text="${'$' + #numbers.formatDecimal(order.shippingCost, 1, 2)}">$5.00</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="3" class="text-end"><strong>Tax:</strong></td>
+                                                <td th:text="${'$' + #numbers.formatDecimal(order.tax, 1, 2)}">$3.60</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="3" class="text-end"><strong>Discount:</strong></td>
+                                                <td th:text="${'- $' + #numbers.formatDecimal(order.discount, 1, 2)}">- $0.00</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                                                <td><strong th:text="${'$' + #numbers.formatDecimal(order.total, 1, 2)}">$48.58</strong></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Customer & Order Details -->
+                        <div class="row">
+                            <!-- Customer Information -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card h-100">
+                                    <div class="card-header">
+                                        <h5>Customer Information</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p><strong>Name:</strong> <span th:text="${order.user.firstName + ' ' + order.user.lastName}">John Doe</span></p>
+                                        <p><strong>Email:</strong> <span th:text="${order.user.email}">john@example.com</span></p>
+                                        <p><strong>Phone:</strong> <span th:text="${order.user.phoneNumber ?: 'Not provided'}">+1-123-456-7890</span></p>
+                                        <p><strong>Customer since:</strong> <span th:text="${#temporals.format(order.user.createdAt, 'dd-MM-yyyy')}">01-01-2023</span></p>
+                                        <a th:href="@{/admin/users/{id}(id=${order.user.id})}" class="btn btn-sm btn-outline-primary">View Customer</a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Order Information -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card h-100">
+                                    <div class="card-header">
+                                        <h5>Order Information</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p><strong>Order Date:</strong> <span th:text="${#temporals.format(order.orderDate, 'dd-MM-yyyy HH:mm')}">01-01-2023 14:30</span></p>
+                                        <p><strong>Payment Method:</strong> <span th:text="${order.paymentMethod}">Credit Card</span></p>
+                                        <p><strong>Payment ID:</strong> <span th:text="${order.paymentId ?: 'N/A'}">pid_1234567890</span></p>
+                                        <p><strong>Shipping Method:</strong> <span th:text="${order.shippingMethod ?: 'Standard'}">Standard Shipping</span></p>
+                                        <p th:if="${order.trackingNumber}"><strong>Tracking Number:</strong> <span th:text="${order.trackingNumber}">TRK123456789</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Shipping & Billing Addresses -->
+                        <div class="row">
+                            <!-- Shipping Address -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card h-100">
+                                    <div class="card-header">
+                                        <h5>Shipping Address</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p th:text="${order.shippingAddress.fullName}">John Doe</p>
+                                        <p th:text="${order.shippingAddress.addressLine1}">123 Main St</p>
+                                        <p th:if="${order.shippingAddress.addressLine2}" th:text="${order.shippingAddress.addressLine2}">Apt 4B</p>
+                                        <p th:text="${order.shippingAddress.city + ', ' + order.shippingAddress.state + ' ' + order.shippingAddress.zipCode}">Anytown, NY 12345</p>
+                                        <p th:text="${order.shippingAddress.country}">United States</p>
+                                        <p th:if="${order.shippingAddress.phone}"><strong>Phone:</strong> <span th:text="${order.shippingAddress.phone}">+1-123-456-7890</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Billing Address -->
+                            <div class="col-md-6 mb-4">
+                                <div class="card h-100">
+                                    <div class="card-header">
+                                        <h5>Billing Address</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p th:text="${order.billingAddress.fullName}">John Doe</p>
+                                        <p th:text="${order.billingAddress.addressLine1}">123 Main St</p>
+                                        <p th:if="${order.billingAddress.addressLine2}" th:text="${order.billingAddress.addressLine2}">Apt 4B</p>
+                                        <p th:text="${order.billingAddress.city + ', ' + order.billingAddress.state + ' ' + order.billingAddress.zipCode}">Anytown, NY 12345</p>
+                                        <p th:text="${order.billingAddress.country}">United States</p>
+                                        <p th:if="${order.billingAddress.phone}"><strong>Phone:</strong> <span th:text="${order.billingAddress.phone}">+1-123-456-7890</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Order Notes -->
+                        <div class="card mb-4" th:if="${order.notes}">
+                            <div class="card-header">
+                                <h5>Order Notes</h5>
+                            </div>
+                            <div class="card-body">
+                                <p th:text="${order.notes}">Customer requested gift wrapping.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Order Actions Sidebar -->
+                    <div class="col-md-4">
+                        <div class="order-actions">
+                            <!-- Order Status -->
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5>Order Status</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span>Current Status:</span>
+                                        <span th:class="${'badge ' + 
+                                            (order.status == 'COMPLETED' ? 'bg-success' : 
+                                            (order.status == 'PROCESSING' ? 'bg-primary' : 
+                                            (order.status == 'CANCELLED' ? 'bg-danger' : 
+                                            (order.status == 'SHIPPED' ? 'bg-info' : 
+                                            (order.status == 'DELIVERED' ? 'bg-success' : 'bg-warning'))))}"
+                                              th:text="${order.status}">Status</span>
+                                    </div>
+                                    
+                                    <!-- Update Status -->
+                                    <div th:unless="${order.status == 'CANCELLED' || order.status == 'COMPLETED'}">
+                                        <hr>
+                                        <h6 class="mb-3">Update Status</h6>
+                                        <form th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post">
+                                            <div class="mb-3">
+                                                <select class="form-select" name="status" required>
+                                                    <option value="">-- Select New Status --</option>
+                                                    <option value="PENDING" th:if="${order.status != 'PENDING'}">Pending</option>
+                                                    <option value="PROCESSING" th:if="${order.status != 'PROCESSING'}">Processing</option>
+                                                    <option value="SHIPPED" th:if="${order.status != 'SHIPPED'}">Shipped</option>
+                                                    <option value="DELIVERED" th:if="${order.status != 'DELIVERED'}">Delivered</option>
+                                                    <option value="COMPLETED" th:if="${order.status != 'COMPLETED'}">Completed</option>
+                                                    <option value="CANCELLED" th:if="${order.status != 'CANCELLED'}">Cancelled</option>
+                                                </select>
+                                            </div>
+                                            
+                                            <div class="mb-3" id="trackingNumberField" style="display: none;">
+                                                <label for="trackingNumber" class="form-label">Tracking Number</label>
+                                                <input type="text" class="form-control" id="trackingNumber" name="trackingNumber" th:value="${order.trackingNumber}">
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label for="statusNote" class="form-label">Note (Optional)</label>
+                                                <textarea class="form-control" id="statusNote" name="statusNote" rows="2"></textarea>
+                                            </div>
+                                            
+                                            <div class="d-grid">
+                                                <button type="submit" class="btn btn-primary">Update Status</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Order Actions -->
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5>Actions</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-grid gap-2">
+                                        <a th:href="@{/admin/orders/{id}/edit(id=${order.id})}" class="btn btn-outline-primary">
+                                            <i class="bi bi-pencil me-1"></i> Edit Order
+                                        </a>
+                                        <a th:href="@{/admin/orders/{id}/invoice(id=${order.id})}" class="btn btn-outline-secondary" target="_blank">
+                                            <i class="bi bi-file-earmark-text me-1"></i> View Invoice
+                                        </a>
+                                        <button type="button" class="btn btn-outline-success" onclick="window.print();">
+                                            <i class="bi bi-printer me-1"></i> Print Order
+                                        </button>
+                                        <button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#sendEmailModal">
+                                            <i class="bi bi-envelope me-1"></i> Send Email to Customer
+                                        </button>
+                                        <button th:unless="${order.status == 'CANCELLED' || order.status == 'COMPLETED'}" 
+                                                type="button" class="btn btn-outline-danger" 
+                                                data-bs-toggle="modal" data-bs-target="#cancelOrderModal">
+                                            <i class="bi bi-x-circle me-1"></i> Cancel Order
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Order History -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>Order History</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item" th:if="${order.completedDate}">
+                                            <div class="d-flex justify-content-between">
+                                                <span><i class="bi bi-check-circle text-success me-2"></i> Completed</span>
+                                                <span th:text="${#temporals.format(order.completedDate, 'dd-MM-yyyy HH:mm')}">01-01-2023 14:30</span>
+                                            </div>
+                                        </li>
+                                        <li class="list-group-item" th:if="${order.deliveredDate}">
+                                            <div class="d-flex justify-content-between">
+                                                <span><i class="bi bi-box-seam text-success me-2"></i> Delivered</span>
+                                                <span th:text="${#temporals.format(order.deliveredDate, 'dd-MM-yyyy HH:mm')}">01-01-2023 14:30</span>
+                                            </div>
+                                        </li>
+                                        <li class="list-group-item" th:if="${order.shippedDate}">
+                                            <div class="d-flex justify-content-between">
+                                                <span><i class="bi bi-truck text-info me-2"></i> Shipped</span>
+                                                <span th:text="${#temporals.format(order.shippedDate, 'dd-MM-yyyy HH:mm')}">01-01-2023 14:30</span>
+                                            </div>
+                                            <div th:if="${order.trackingNumber}" class="small mt-1">
+                                                Tracking #: <span th:text="${order.trackingNumber}">TRK123456789</span>
+                                            </div>
+                                        </li>
+                                        <li class="list-group-item" th:if="${order.processingDate}">
+                                            <div class="d-flex justify-content-between">
+                                                <span><i class="bi bi-gear text-primary me-2"></i> Processing</span>
+                                                <span th:text="${#temporals.format(order.processingDate, 'dd-MM-yyyy HH:mm')}">01-01-2023 14:30</span>
+                                            </div>
+                                        </li>
+                                        <li class="list-group-item" th:if="${order.createDate}">
+                                            <div class="d-flex justify-content-between">
+                                                <span><i class="bi bi-cart text-warning me-2"></i> Order Placed</span>
+                                                <span th:text="${#temporals.format(order.createDate, 'dd-MM-yyyy HH:mm')}">01-01-2023 14:30</span>
+                                            </div>
+                                        </li>
+                                        <li class="list-group-item" th:if="${order.cancelledDate}">
+                                            <div class="d-flex justify-content-between">
+                                                <span><i class="bi bi-x-circle text-danger me-2"></i> Cancelled</span>
+                                                <span th:text="${#temporals.format(order.cancelledDate, 'dd-MM-yyyy HH:mm')}">01-01-2023 14:30</span>
+                                            </div>
+                                            <div th:if="${order.cancelReason}" class="small mt-1">
+                                                Reason: <span th:text="${order.cancelReason}">Out of stock</span>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Send Email Modal -->
+        <div class="modal fade" id="sendEmailModal" tabindex="-1" aria-labelledby="sendEmailModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="sendEmailModalLabel">Send Email to Customer</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form th:action="@{/admin/orders/{id}/email(id=${order.id})}" method="post">
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label for="emailSubject" class="form-label">Subject</label>
+                                <input type="text" class="form-control" id="emailSubject" name="subject" th:value="${'Your Order #' + order.id + ' Update'}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="emailBody" class="form-label">Message</label>
+                                <textarea class="form-control" id="emailBody" name="body" rows="6" required></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Send Email</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cancel Order Modal -->
+        <div class="modal fade" id="cancelOrderModal" tabindex="-1" aria-labelledby="cancelOrderModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="cancelOrderModalLabel">Confirm Cancel Order</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form th:action="@{/admin/orders/{id}/cancel(id=${order.id})}" method="post">
+                        <div class="modal-body">
+                            <p>Are you sure you want to cancel order #<span th:text="${order.id}">12345</span>?</p>
+                            <p>This action will update inventory and notify the customer.</p>
+                            <div class="mb-3">
+                                <label for="cancelReason" class="form-label">Reason for Cancellation</label>
+                                <select class="form-control" id="cancelReason" name="cancelReason" required>
+                                    <option value="">-- Select a reason --</option>
+                                    <option value="Customer requested cancellation">Customer requested cancellation</option>
+                                    <option value="Items out of stock">Items out of stock</option>
+                                    <option value="Payment issue">Payment issue</option>
+                                    <option value="Shipping issue">Shipping issue</option>
+                                    <option value="Duplicate order">Duplicate order</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="mb-3" id="otherReasonField" style="display: none;">
+                                <label for="otherReason" class="form-label">Specify Reason</label>
+                                <textarea class="form-control" id="otherReason" name="otherReason" rows="3"></textarea>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="notifyCustomer" name="notifyCustomer" checked>
+                                <label class="form-check-label" for="notifyCustomer">
+                                    Notify customer via email
+                                </label>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-danger">Cancel Order</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Additional Scripts -->
+    <th:block layout:fragment="scripts">
+        <script>
+            // Show tracking number field when "Shipped" is selected
+            document.addEventListener('DOMContentLoaded', function() {
+                const statusSelect = document.querySelector('select[name="status"]');
+                const trackingField = document.getElementById('trackingNumberField');
+                
+                if (statusSelect) {
+                    statusSelect.addEventListener('change', function() {
+                        if (this.value === 'SHIPPED') {
+                            trackingField.style.display = 'block';
+                        } else {
+                            trackingField.style.display = 'none';
+                        }
+                    });
+                }
+                
+                // Show "Other Reason" field when "Other" is selected for cancellation
+                const cancelReasonSelect = document.getElementById('cancelReason');
+                const otherReasonField = document.getElementById('otherReasonField');
+                
+                if (cancelReasonSelect) {
+                    cancelReasonSelect.addEventListener('change', function() {
+                        if (this.value === 'Other') {
+                            otherReasonField.style.display = 'block';
+                        } else {
+                            otherReasonField.style.display = 'none';
+                        }
+                    });
+                }
+            });
+        </script>
+    </th:block>
+</body>
+</html>

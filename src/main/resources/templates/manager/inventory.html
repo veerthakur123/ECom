@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Inventory Management</title>
+</head>
+<body>
+    <section>
+        <div class="container-fluid py-4">
+            <h2 class="mb-4">Inventory Management</h2>
+            
+            <!-- Product Filters and Sorting -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Sort and Filter</h6>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/manager/inventory}" method="get">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="sort">Sort By</label>
+                                    <select class="form-control" id="sort" name="sort">
+                                        <option value="id" th:selected="${sort == 'id'}">ID</option>
+                                        <option value="name" th:selected="${sort == 'name'}">Name</option>
+                                        <option value="price" th:selected="${sort == 'price'}">Price</option>
+                                        <option value="stockQuantity" th:selected="${sort == 'stockQuantity'}">Stock Quantity</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="direction">Direction</label>
+                                    <select class="form-control" id="direction" name="direction">
+                                        <option value="asc" th:selected="${direction == 'asc'}">Ascending</option>
+                                        <option value="desc" th:selected="${direction == 'desc'}">Descending</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label for="size">Results Per Page</label>
+                                    <select class="form-control" id="size" name="size">
+                                        <option value="10" th:selected="${size == 10}">10</option>
+                                        <option value="25" th:selected="${size == 25}">25</option>
+                                        <option value="50" th:selected="${size == 50}">50</option>
+                                        <option value="100" th:selected="${size == 100}">100</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>&nbsp;</label>
+                                    <button type="submit" class="btn btn-primary btn-block">Apply</button>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>&nbsp;</label>
+                                    <a th:href="@{/admin/products/new}" class="btn btn-success btn-block">Add Product</a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Products List -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Products</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="productsTable" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Image</th>
+                                    <th>Name</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="product : ${products}">
+                                    <td th:text="${product.id}">1</td>
+                                    <td>
+                                        <img th:if="${product.imageUrl}" th:src="${product.imageUrl}" alt="Product Image" 
+                                             class="img-thumbnail" style="max-width: 50px;">
+                                        <span th:if="${product.imageUrl == null}">No image</span>
+                                    </td>
+                                    <td th:text="${product.name}">Product Name</td>
+                                    <td th:text="${'$' + #numbers.formatDecimal(product.price, 1, 2)}">$99.99</td>
+                                    <td th:text="${product.stockQuantity}">100</td>
+                                    <td>
+                                        <span th:class="${'badge ' + 
+                                            (product.stockQuantity <= 0 ? 'bg-danger' : '') + 
+                                            (product.stockQuantity > 0 && product.stockQuantity <= 5 ? 'bg-warning' : '') + 
+                                            (product.stockQuantity > 5 ? 'bg-success' : '')}"
+                                            th:text="${
+                                                product.stockQuantity <= 0 ? 'Out of Stock' : 
+                                                product.stockQuantity <= 5 ? 'Low Stock' : 'In Stock'
+                                            }">
+                                            In Stock
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/admin/products/{id}(id=${product.id})}" 
+                                           class="btn btn-info btn-sm">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(products)}">
+                                    <td colspan="7" class="text-center">No products found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div th:if="${totalPages > 1}" class="row">
+                        <div class="col-sm-12 col-md-5">
+                            <div class="dataTables_info" id="productsTable_info" role="status" aria-live="polite">
+                                Showing page <span th:text="${currentPage + 1}">1</span> of <span th:text="${totalPages}">5</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-7">
+                            <div class="dataTables_paginate paging_simple_numbers" id="productsTable_paginate">
+                                <ul class="pagination">
+                                    <li class="paginate_button page-item previous" th:classappend="${currentPage == 0} ? disabled">
+                                        <a th:href="@{/manager/inventory(page=${currentPage - 1}, size=${size}, sort=${sort}, direction=${direction})}" 
+                                           class="page-link">Previous</a>
+                                    </li>
+                                    <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}" 
+                                        th:classappend="${i == currentPage} ? active : ''" 
+                                        class="paginate_button page-item">
+                                        <a th:href="@{/manager/inventory(page=${i}, size=${size}, sort=${sort}, direction=${direction})}" 
+                                           class="page-link" 
+                                           th:text="${i + 1}">1</a>
+                                    </li>
+                                    <li class="paginate_button page-item next" th:classappend="${currentPage + 1 == totalPages} ? disabled">
+                                        <a th:href="@{/manager/inventory(page=${currentPage + 1}, size=${size}, sort=${sort}, direction=${direction})}" 
+                                           class="page-link">Next</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

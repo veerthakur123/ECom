@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="${product.name}">Product Detail</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page" th:text="${product.name}">Product</li>
+                </ol>
+            </nav>
+            
+            <div class="row g-5">
+                <!-- Product Image -->
+                <div class="col-md-5">
+                    <div class="card shadow-sm">
+                        <img th:src="${product.imageUrl}" class="card-img-top" alt="Product image" 
+                             src="/img/placeholder.jpg" style="height: 350px; object-fit: contain;">
+                    </div>
+                </div>
+                
+                <!-- Product Details -->
+                <div class="col-md-7">
+                    <h2 th:text="${product.name}">Product Name</h2>
+                    <div class="d-flex align-items-center mb-3">
+                        <h3 class="text-primary me-3" th:text="${'$' + product.price}">$0.00</h3>
+                        <span th:if="${product.stockQuantity > 0}" class="badge bg-success me-2">In Stock</span>
+                        <span th:if="${product.stockQuantity <= 0}" class="badge bg-danger me-2">Out of Stock</span>
+                        <span class="text-muted" th:text="${'Available: ' + product.stockQuantity}">Available: 0</span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5>Description</h5>
+                        <p th:text="${product.description}">Product description goes here...</p>
+                    </div>
+                    
+                    <form th:action="@{/cart/add/{id}(id=${product.id})}" method="post" class="mb-4">
+                        <div class="row g-3 align-items-center mb-3">
+                            <div class="col-auto">
+                                <label for="quantity" class="col-form-label">Quantity:</label>
+                            </div>
+                            <div class="col-auto">
+                                <input type="number" id="quantity" name="quantity" class="form-control" 
+                                       min="1" max="10" value="1" th:max="${product.stockQuantity}">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg" th:disabled="${product.stockQuantity <= 0}">
+                            <i class="bi bi-cart-plus"></i> Add to Cart
+                        </button>
+                        <a th:href="@{/}" class="btn btn-outline-secondary btn-lg ms-2">
+                            Continue Shopping
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
