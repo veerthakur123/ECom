@@ -4,11 +4,14 @@ This guide will walk you through the steps to complete your migration to Java 21
 
 ## Prerequisites
 
-1. **Install Java 21 JDK**
-   - Download Java 21 from [Eclipse Temurin](https://adoptium.net/temurin/releases/?version=21)
-   - Choose the latest LTS version (e.g., JDK 21.0.2)
-   - Run the installer and follow the prompts
-   - Make sure to note the installation path (typically `C:\Program Files\Eclipse Adoptium\jdk-21.0.2` or `C:\Program Files\Java\jdk-21.0.2`)
+✅ **Java 21 JDK Installation Completed**
+   - OpenJDK 21.0.8 has been successfully installed
+   - Verified with: `java -version`
+   ```
+   openjdk version "21.0.8" 2025-07-15
+   OpenJDK Runtime Environment OpenLogic-OpenJDK (build 21.0.8+9-adhoc.Administrator.jdk21u)
+   OpenJDK 64-Bit Server VM OpenLogic-OpenJDK (build 21.0.8+9-adhoc.Administrator.jdk21u, mixed mode, sharing)
+   ```
 
 ## Migration Steps
 

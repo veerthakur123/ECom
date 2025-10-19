@@ -37,10 +37,10 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(authorize -> authorize
-                .antMatchers("/admin/**").hasRole("ADMIN")
-                .antMatchers("/manager/**").hasAnyRole("ADMIN", "MANAGER")
-                .antMatchers("/account/**").authenticated()
-                .antMatchers("/", "/product/**", "/cart/**", "/checkout/**", "/login", "/register", 
+                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/manager/**").hasAnyRole("ADMIN", "MANAGER")
+                .requestMatchers("/account/**").authenticated()
+                .requestMatchers("/", "/product/**", "/cart/**", "/checkout/**", "/login", "/register", 
                              "/static/**", "/img/**", "/css/**", "/js/**", "/h2-console/**").permitAll()
                 .anyRequest().authenticated()
             )
@@ -55,7 +55,7 @@ public class SecurityConfig {
                 .permitAll()
             )
             .csrf(csrf -> csrf
-                .ignoringAntMatchers("/h2-console/**")
+                .ignoringRequestMatchers("/h2-console/**")
             )
             .headers(headers -> headers
                 .frameOptions().sameOrigin()
